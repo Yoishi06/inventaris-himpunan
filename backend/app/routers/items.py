@@ -14,7 +14,7 @@ from ..crud import (
     update_item,
 )
 from ..database import get_db
-from ..dependencies import require_admin
+from ..dependencies import require_admin, require_member_or_admin
 from ..models import User
 from ..schemas import ItemCreate, ItemOut, ItemUpdate, ListResponse
 
@@ -26,7 +26,7 @@ async def list_items_endpoint(
     search: Optional[str] = Query(default=None),
     category_id: Optional[int] = Query(default=None),
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(require_admin),
+    _user: User = Depends(require_member_or_admin),
 ):
     items = await list_items(db, search=search, category_id=category_id)
     return ListResponse(data=[ItemOut.model_validate(i) for i in items])
@@ -36,7 +36,7 @@ async def list_items_endpoint(
 async def get_item_endpoint(
     item_id: int,
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(require_admin),
+    _user: User = Depends(require_member_or_admin),
 ):
     item = await get_item(db, item_id)
     if not item:

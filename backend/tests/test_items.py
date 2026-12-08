@@ -137,8 +137,10 @@ async def test_delete_item(client, admin_token):
     assert resp.status_code == 204
 
 
-async def test_member_cannot_access_items(client, member_token):
+async def test_member_can_access_items(client, member_token):
+    """Member dapat melihat daftar inventaris (read-only)."""
     resp = client.get(
         "/api/v1/items", headers={"Authorization": f"Bearer {member_token}"}
     )
-    assert resp.status_code == 403
+    assert resp.status_code == 200
+    assert "data" in resp.json()

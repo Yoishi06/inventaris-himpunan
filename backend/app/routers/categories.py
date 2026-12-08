@@ -14,7 +14,7 @@ from ..crud import (
     update_category,
 )
 from ..database import get_db
-from ..dependencies import require_admin
+from ..dependencies import require_admin, require_member_or_admin
 from ..models import User
 from ..schemas import CategoryCreate, CategoryOut, CategoryUpdate, ListResponse
 
@@ -24,7 +24,7 @@ router = APIRouter(prefix="/categories", tags=["categories"])
 @router.get("", response_model=ListResponse)
 async def list_categories_endpoint(
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(require_admin),
+    _user: User = Depends(require_member_or_admin),
 ):
     items = await list_categories(db)
     return ListResponse(data=[CategoryOut.model_validate(i) for i in items])
