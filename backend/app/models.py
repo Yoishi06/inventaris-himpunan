@@ -1,7 +1,7 @@
 """SQLAlchemy ORM models mirroring the Laravel schema."""
 
 import enum
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
 from sqlalchemy import (
@@ -106,11 +106,11 @@ class Loan(Base):
         Integer, ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
     )
     code: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
-    loan_date: Mapped[Optional[str]] = mapped_column(Date, nullable=True)
-    due_date: Mapped[Optional[str]] = mapped_column(Date, nullable=True)
+    loan_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    due_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     purpose: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(String(20), default="PENDING", nullable=False)
-    returned_at: Mapped[Optional[str]] = mapped_column(Date, nullable=True)
+    returned_at: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     return_condition: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     return_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

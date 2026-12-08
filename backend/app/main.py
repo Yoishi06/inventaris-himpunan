@@ -8,7 +8,7 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 
 from .config import get_settings
-from .database import init_db
+from .database import init_db, dispose_engine
 from .routers import auth, categories, items, loans, members
 
 settings = get_settings()
@@ -21,9 +21,14 @@ limiter = Limiter(key_func=get_remote_address)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Create tables on startup (local dev); use Alembic in production.
-    await init_db()
+    # Create tables only in local development. Production uses Alembic
+    # migrations; running create_all() on every cold start would cause
+    # unintended schema changes on Supabase.
+    if settings.app_env == "local":
+        await init_db()
     yield
+    # Release connection pool (important for serverless/Vercel cold starts).
+    await dispose_engine()
 
 
 app = FastAPI(
