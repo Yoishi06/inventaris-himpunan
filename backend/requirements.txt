@@ -1,7 +1,7 @@
 fastapi>=0.115.0
 uvicorn[standard]>=0.32.1
 sqlalchemy[asyncio]>=2.0.36
-aiomysql>=0.11.0  # MySQL async driver
+aiomysql>=0.2.0  # MySQL async driver
 pydantic-settings>=2.4.0
 pydantic>=2.0
 pyjwt[crypto]>=2.10.0
