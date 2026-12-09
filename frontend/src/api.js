@@ -24,7 +24,7 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   } catch {
-    throw new Error(`Tidak dapat terhubung ke API (${API_URL}). Pastikan backend Laravel sedang berjalan.`);
+    throw new Error(`Tidak dapat terhubung ke API (${API_URL}). Pastikan backend FastAPI sedang berjalan.`);
   }
 
   const payload = response.status === 204 ? null : await response.json().catch(() => null);

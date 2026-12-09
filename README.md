@@ -68,16 +68,13 @@ Frontend berjalan di `http://localhost:5173` dan menggunakan API FastAPI di `htt
 
 ## Deployment
 
-Backend FastAPI dapat dideploy ke platform yang mendukung Python (Vercel, Railway, Render, dll). Set environment variables berikut di deployment platform:
+The root `vercel.json` configures the `frontend` and `backend` as Vercel Services in one project. Vercel Services is currently in beta. Set the Vercel project root to the repository root.
 
-- `DATABASE_URL` — Connection string MySQL (contoh: `mysql+aiomysql://user:pass@host:3306/db`)
-- `JWT_SECRET_KEY` — Kunci rahasia untuk JWT (minimal 32 karakter acak)
-- `SECRET_KEY` — Kunci aplikasi
-- `CORS_ALLOWED_ORIGINS` — Domain frontend production (contoh: `https://your-app.vercel.app`)
-- `APP_ENV=production`
-- `APP_DEBUG=false`
-
-Pastikan `VITE_API_URL` di frontend menunjuk ke URL backend production.
+- Public frontend: `/` and all non-API paths.
+- Public FastAPI routes: `/api/*`; `/up` is also routed to the backend for health checks.
+- The frontend calls the API through the same-origin `/api/v1` path. Leave `VITE_API_URL` unset in Vercel so requests use the public rewrite.
+- Set backend environment variables in Vercel, including `DATABASE_URL`, `JWT_SECRET_KEY`, `SECRET_KEY`, `APP_ENV=production`, and `APP_DEBUG=false`. Set `CORS_ALLOWED_ORIGINS` if the API will also be called from another origin.
+- No service binding is configured: the frontend makes browser requests through the public API route; it does not call the backend from a Vercel server runtime.
 
 ## Pengujian backend
 
