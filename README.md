@@ -1,6 +1,6 @@
 # HMTI Inventory
 
-Sistem peminjaman inventaris Himpunan Mahasiswa. Repository ini berisi frontend React/Vite di root dan REST API **FastAPI (Python)** di `backend/` dengan database **MySQL**.
+Sistem peminjaman inventaris Himpunan Mahasiswa. Repository ini berisi frontend React/Vite di `frontend/` dan REST API **FastAPI (Python)** di `backend/` dengan database **MySQL**.
 
 ## Backend FastAPI
 
@@ -59,6 +59,7 @@ Respons daftar memakai bentuk `{ "data": ... }`.
 ## Frontend
 
 ```bash
+cd frontend
 npm install
 npm run dev
 ```
