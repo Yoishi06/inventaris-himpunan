@@ -25,9 +25,7 @@
     },
     {
       "source": "/(.*)",
-      "destination": {
-        "service": "frontend"
-      }
+      "destination": "/frontend/dist/index.html"
     }
   ]
 }
