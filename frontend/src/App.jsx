@@ -33,8 +33,14 @@ function App() {
         return;
       }
       try {
-        const { user: account } = await api('/auth/me');
+        const me = await api('/auth/me');
+        const account = me?.user;
         if (!active) return;
+        if (!account) {
+          setToken(null);
+          setUser(null);
+          return;
+        }
         await loadData(account);
         if (active) setUser(account);
       } catch (requestError) {
