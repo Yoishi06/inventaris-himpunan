@@ -484,6 +484,7 @@
 
   .admin-top {
     padding: 14px 18px;
+    padding-left: 52px;
     height: auto;
     flex-wrap: wrap;
     gap: 10px;
