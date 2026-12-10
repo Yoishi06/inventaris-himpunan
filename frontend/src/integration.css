@@ -36,3 +36,20 @@
   cursor: wait;
   opacity: .65;
 }
+
+/* Mobile responsive for api-error */
+@media (max-width: 480px) {
+  .api-error {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    transform: none;
+    font-size: 13px;
+    padding: 12px 14px;
+  }
+  .api-error button {
+    font-size: 20px;
+    padding: 0 4px;
+  }
+}
