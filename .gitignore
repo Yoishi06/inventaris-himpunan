@@ -37,7 +37,8 @@ pnpm-debug.log*
 *.tsbuildinfo
 .vite/
 graphify-out/
-
+.agents/
+.freebuff/
 # Frontend environment (keep .env.example, ignore real .env)
 .env
 .env.production
@@ -103,3 +104,4 @@ backend/*.log
 # -----------------------------------------------------------------------------
 #!.env.example
 #!backend/.env.example
+SECURITY_AUDIT_REPORT.md
