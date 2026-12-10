@@ -37,6 +37,11 @@
   opacity: .65;
 }
 
+.mobile-menu-overlay,
+.sidebar-overlay {
+  display: none;
+}
+
 /* Mobile responsive for api-error */
 @media (max-width: 480px) {
   .api-error {
