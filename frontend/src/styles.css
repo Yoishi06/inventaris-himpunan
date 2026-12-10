@@ -311,9 +311,14 @@
     background: rgba(0, 0, 0, 0.5);
     z-index: 40;
     display: none;
+    border: 0;
+    padding: 0;
   }
   .member-shell.menu-open .mobile-menu-overlay {
     display: block;
+  }
+  .member-shell.menu-open .topbar {
+    z-index: 50;
   }
 
   /* Nav sebagai overlay vertikal saat menu terbuka */
@@ -467,6 +472,8 @@
     background: rgba(0, 0, 0, 0.5);
     z-index: 45;
     display: none;
+    border: 0;
+    padding: 0;
   }
   .admin-shell.sidebar-open .sidebar {
     transform: translateX(0);

@@ -53,3 +53,318 @@
     padding: 0 4px;
   }
 }
+
+/* Small-screen overflow and touch safety */
+html,
+body,
+#root {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img,
+svg,
+table,
+pre,
+code {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .top-actions .cart-link span {
+    display: inline-grid;
+  }
+
+  .topbar {
+    min-width: 0;
+  }
+
+  .topbar .brand {
+    min-width: 0;
+  }
+
+  .topbar .brand > span:last-child {
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .top-actions {
+    margin-left: auto;
+  }
+
+  .hero,
+  .section,
+  .page-pad,
+  .admin-main > main {
+    min-width: 0;
+  }
+
+  .catalog-tools,
+  .toolbar,
+  .cart-summary,
+  .modal-actions,
+  .section-head,
+  .admin-heading {
+    width: 100%;
+  }
+
+  .search-box {
+    min-width: 0;
+  }
+
+  .cart-row {
+    min-width: 0;
+  }
+
+  .loan-top,
+  .loan-detail-card,
+  .detail-copy,
+  .form-card,
+  .checkout-summary,
+  .panel,
+  .category-admin-card,
+  .return-card {
+    min-width: 0;
+  }
+
+  .form-card input,
+  .form-card textarea,
+  .form-card select,
+  .form-stack input,
+  .form-stack textarea,
+  .form-stack select,
+  .form-grid input,
+  .form-grid textarea,
+  .form-grid select {
+    width: 100%;
+  }
+
+  .password-wrap {
+    width: 100%;
+  }
+
+  .password-wrap input {
+    min-width: 0;
+  }
+
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal {
+    max-height: calc(100dvh - 24px);
+  }
+
+  .table-card {
+    width: 100%;
+  }
+
+  .btn,
+  .action-row button,
+  .category-pills button,
+  .filter-tabs span,
+  .quantity-row button,
+  .quantity-control button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 576px) {
+  .topbar {
+    height: 60px;
+  }
+
+  .topbar .mini-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .topbar nav {
+    top: 60px;
+  }
+
+  .member-shell.menu-open .topbar nav {
+    top: 60px;
+  }
+
+  .login-page {
+    min-height: 100dvh;
+    padding: 12px;
+  }
+
+  .login-card {
+    min-height: 0;
+  }
+
+  .login-panel {
+    padding: 24px 18px;
+  }
+
+  .login-panel h1 {
+    font-size: 24px;
+  }
+
+  .demo-box {
+    margin-top: 14px;
+  }
+
+  .hero {
+    padding: 36px 16px 40px;
+  }
+
+  .hero h1 {
+    font-size: clamp(28px, 10vw, 36px);
+  }
+
+  .section,
+  .page-pad {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .section-head {
+    align-items: stretch;
+  }
+
+  .section-head > a {
+    align-self: flex-start;
+  }
+
+  .page-heading h1,
+  .detail-copy h1,
+  .loan-detail-card h1,
+  .admin-heading h1 {
+    overflow-wrap: anywhere;
+  }
+
+  .catalog-tools select {
+    min-height: 44px;
+  }
+
+  .detail-meta,
+  .review-box,
+  .detail-data {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-row {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+
+  .cart-main {
+    min-width: 0;
+  }
+
+  .cart-main h3 {
+    overflow-wrap: anywhere;
+  }
+
+  .cart-summary {
+    align-items: stretch;
+  }
+
+  .cart-summary .btn,
+  .success-card .btn,
+  .modal-actions .btn {
+    width: 100%;
+  }
+
+  .success-card {
+    padding: 44px 18px;
+  }
+
+  .success-card > div:last-child {
+    display: grid;
+    gap: 8px;
+  }
+
+  .admin-top {
+    padding-left: 52px;
+  }
+
+  .admin-top .date-badge {
+    display: none;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .category-admin-card {
+    flex-wrap: wrap;
+  }
+
+  .category-admin-card .action-row {
+    position: static;
+    width: 100%;
+  }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .loan-card,
+  .detail-item,
+  .review-item {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .topbar {
+    gap: 8px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .topbar .brand {
+    gap: 6px;
+  }
+
+  .topbar .brand > span:last-child {
+    font-size: 12px;
+  }
+
+  .top-actions {
+    gap: 6px;
+  }
+
+  .icon-btn {
+    font-size: 18px;
+  }
+
+  .hero h1 {
+    font-size: 28px;
+  }
+
+  .login-panel {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .password-wrap button {
+    flex: 0 0 auto;
+  }
+
+  .cart-row {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .cart-row .quantity-control {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .cart-row .text-danger {
+    grid-column: 1 / -1;
+  }
+}

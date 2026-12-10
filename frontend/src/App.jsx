@@ -198,15 +198,45 @@ function LoginPage({ onLogin }) {
 
 function MemberLayout({ user, cart, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [menuOpen]);
+
   return (
     <div className={`member-shell ${menuOpen ? 'menu-open' : ''}`}>
       <header className="topbar">
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Buka menu navigasi">☰</button>
+        <button
+          type="button"
+          className="menu-toggle"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+          aria-expanded={menuOpen}
+          aria-controls="member-navigation"
+        >
+          {menuOpen ? '×' : '☰'}
+        </button>
         <Link className="brand" to="/member"><span className="mini-logo">T</span><span>HMTI <small>INVENTORY</small></span></Link>
-        <nav><NavLink to="/member">Beranda</NavLink><NavLink to="/member/items">Inventaris</NavLink><NavLink to="/member/loans">Peminjaman Saya</NavLink></nav>
+        <nav id="member-navigation" onClick={() => setMenuOpen(false)}><NavLink to="/member">Beranda</NavLink><NavLink to="/member/items">Inventaris</NavLink><NavLink to="/member/loans">Peminjaman Saya</NavLink></nav>
         <div className="top-actions"><Link className="cart-link" to="/member/cart">🛒 <span>{cart.length}</span></Link><div className="user-chip">{user.name}<small>Anggota</small></div><button className="icon-btn" onClick={onLogout} title="Keluar">↪</button></div>
       </header>
-      <div className="mobile-menu-overlay" onClick={() => setMenuOpen(false)}></div>
+      <button
+        type="button"
+        className="mobile-menu-overlay"
+        onClick={() => setMenuOpen(false)}
+        aria-label="Tutup menu navigasi"
+        tabIndex={menuOpen ? 0 : -1}
+      />
       <main><OutletProxy /></main>
       <footer className="footer">HMTI Inventory • Sistem Peminjaman Inventaris</footer>
     </div>
@@ -214,11 +244,51 @@ function MemberLayout({ user, cart, onLogout }) {
 }
 function AdminLayout({ user, onLogout }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setSidebarOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [sidebarOpen]);
+
   return (
     <div className={`admin-shell ${sidebarOpen ? 'sidebar-open' : ''}`}>
-      <button className="sidebar-toggle" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Buka menu sidebar">☰</button>
-      <aside className="sidebar"><Link className="brand admin-brand" to="/admin"><span className="mini-logo">T</span><span>HMTI<small>ADMIN</small></span></Link><div className="side-label">MENU UTAMA</div><NavLink to="/admin">▦ <span>Dashboard</span></NavLink><NavLink to="/admin/items">▣ <span>Inventaris</span></NavLink><NavLink to="/admin/categories">◫ <span>Kategori</span></NavLink><NavLink to="/admin/members">♙ <span>Anggota</span></NavLink><NavLink to="/admin/loans">↗ <span>Peminjaman</span></NavLink><NavLink to="/admin/returns">↙ <span>Pengembalian</span></NavLink><div className="side-bottom"><div className="admin-profile"><span className="avatar">A</span><div><strong>{user.name}</strong><small>Administrator</small></div></div><button className="logout-side" onClick={onLogout}>↪ Keluar</button></div></aside>
-      <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)}></div>
+      <button
+        type="button"
+        className="sidebar-toggle"
+        onClick={() => setSidebarOpen((open) => !open)}
+        aria-label={sidebarOpen ? 'Tutup menu sidebar' : 'Buka menu sidebar'}
+        aria-expanded={sidebarOpen}
+        aria-controls="admin-sidebar"
+      >
+        {sidebarOpen ? '×' : '☰'}
+      </button>
+      <aside className="sidebar" id="admin-sidebar" onClick={() => setSidebarOpen(false)}>
+        <Link className="brand admin-brand" to="/admin"><span className="mini-logo">T</span><span>HMTI<small>ADMIN</small></span></Link>
+        <div className="side-label">MENU UTAMA</div>
+        <NavLink to="/admin">▦ <span>Dashboard</span></NavLink>
+        <NavLink to="/admin/items">▣ <span>Inventaris</span></NavLink>
+        <NavLink to="/admin/categories">◫ <span>Kategori</span></NavLink>
+        <NavLink to="/admin/members">♙ <span>Anggota</span></NavLink>
+        <NavLink to="/admin/loans">↗ <span>Peminjaman</span></NavLink>
+        <NavLink to="/admin/returns">↙ <span>Pengembalian</span></NavLink>
+        <div className="side-bottom"><div className="admin-profile"><span className="avatar">A</span><div><strong>{user.name}</strong><small>Administrator</small></div></div><button className="logout-side" onClick={onLogout}>↪ Keluar</button></div>
+      </aside>
+      <button
+        type="button"
+        className="sidebar-overlay"
+        onClick={() => setSidebarOpen(false)}
+        aria-label="Tutup menu sidebar"
+        tabIndex={sidebarOpen ? 0 : -1}
+      />
       <section className="admin-main"><header className="admin-top"><div><span className="muted">HMTI Inventory</span><h2>Panel Administrasi</h2></div><span className="date-badge">● Sistem aktif</span></header><main><OutletProxy /></main></section>
     </div>
   );
