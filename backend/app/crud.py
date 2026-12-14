@@ -6,7 +6,7 @@ from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
-from .models import Category, Item, Loan, LoanItem, User
+from .models import Category, Item, Loan, LoanItem, LoanStatus, User
 from .schemas import (
     CategoryCreate,
     CategoryUpdate,
@@ -186,8 +186,16 @@ async def delete_item(db: AsyncSession, item: Item) -> None:
 
 
 async def item_has_loans(db: AsyncSession, item_id: int) -> bool:
+    """Check if item has been actually borrowed (APPROVED or RETURNED loans).
+    PENDING/REJECTED loans don't count as borrowing history.
+    """
+    from .models import Loan, LoanItem, LoanStatus
     result = await db.execute(
-        select(LoanItem).where(LoanItem.item_id == item_id).limit(1)
+        select(LoanItem)
+        .join(Loan, LoanItem.loan_id == Loan.id)
+        .where(LoanItem.item_id == item_id)
+        .where(Loan.status.in_([LoanStatus.APPROVED, LoanStatus.RETURNED]))
+        .limit(1)
     )
     return result.scalar_one_or_none() is not None
 
