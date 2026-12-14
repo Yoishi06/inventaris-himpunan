@@ -31,7 +31,14 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
   if (!response.ok) {
     if (response.status === 401 && auth) setToken(null);
     const validationMessage = payload?.errors && Object.values(payload.errors).flat()[0];
-    const error = new Error(validationMessage || payload?.message || `Permintaan gagal (${response.status}).`);
+    
+    // Friendly messages for common error scenarios
+    let friendlyMessage = validationMessage || payload?.message || `Permintaan gagal (${response.status}).`;
+    if (response.status === 409 && path.startsWith('/items/') && method === 'DELETE') {
+      friendlyMessage = 'Barang tidak bisa dihapus karena memiliki riwayat peminjaman yang sudah disetujui/dikembalikan. Silakan lihat menu Peminjaman untuk detailnya.';
+    }
+    
+    const error = new Error(friendlyMessage);
     error.status = response.status;
     throw error;
   }
