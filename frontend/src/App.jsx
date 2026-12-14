@@ -591,22 +591,27 @@ function AdminReturns({ loans, items, members, onReturn }) {
     ? 'Transaksi yang berstatus APPROVED akan muncul di sini.'
     : 'Barang yang dikembalikan akan tercatat di sini.';
 
+  const waitingCount = waitingLoans.length;
+  const returnedCount = returnedLoans.length;
+  const waitingLabel = 'Menunggu Pengembalian (' + waitingCount + ')';
+  const historyLabel = 'Riwayat Pengembalian (' + returnedCount + ')';
+
   return <div className="admin-page">
     <AdminTitle title="Pengembalian" subtitle={tab === 'waiting' ? 'Catat barang yang dikembalikan oleh anggota.' : 'Riwayat barang yang sudah dikembalikan.'} />
     <div className="filter-tabs" style={{marginBottom: '20px'}}>
       <button 
         className={tab === 'waiting' ? 'nav-active' : ''} 
         onClick={() => setTab('waiting')}
-        style={{background: tab === 'waiting' ? 'var(--brand)' : '#fff', color: tab === 'waiting' ? '#fff' : 'var(--ink)', borderColor: tab === 'waiting' ? 'var(--brand)' : 'var(--line)'}
+        style={{background: tab === 'waiting' ? '#8a5a32' : '#fff', color: tab === 'waiting' ? '#fff' : '#211d1a', borderColor: tab === 'waiting' ? '#8a5a32' : '#e7e0d9'}}
       >
-        Menunggu Pengembalian <strong style={{marginLeft: '6px'}}>({waitingLoans.length})</strong>
+        {waitingLabel}
       </button>
       <button 
         className={tab === 'history' ? 'nav-active' : ''} 
         onClick={() => setTab('history')}
-        style={{background: tab === 'history' ? 'var(--brand)' : '#fff', color: tab === 'history' ? '#fff' : 'var(--ink)', borderColor: tab === 'history' ? 'var(--brand)' : 'var(--line)'}
+        style={{background: tab === 'history' ? '#8a5a32' : '#fff', color: tab === 'history' ? '#fff' : '#211d1a', borderColor: tab === 'history' ? '#8a5a32' : '#e7e0d9'}}
       >
-        Riwayat Pengembalian <strong style={{marginLeft: '6px'}}>({returnedLoans.length})</strong>
+        {historyLabel}
       </button>
     </div>
     {isEmpty ? (

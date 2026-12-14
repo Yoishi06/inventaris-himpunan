@@ -769,4 +769,10 @@
   .action-row button[disabled]:hover {
     background: #f5f1ed;
   }
+
+  /* Tab count badge in AdminReturns */
+  .tab-count {
+    margin-left: 6px;
+    font-weight: 700;
+  }
 }
