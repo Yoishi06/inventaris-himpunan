@@ -396,7 +396,7 @@ function AdminLoans({ loans, items, members, onProcess }) {
   return <div className="admin-page"><AdminTitle title="Peminjaman" subtitle="Periksa, setujui, atau tolak pengajuan anggota."/><div className="filter-tabs"><span>Semua <b>{loans.length}</b></span><span>Pending <b>{loans.filter(loan => loan.status === 'PENDING').length}</b></span><span>Approved <b>{loans.filter(loan => loan.status === 'APPROVED').length}</b></span><span>Returned <b>{loans.filter(loan => loan.status === 'RETURNED').length}</b></span></div><div className="table-card"><LoanTable loans={loans} items={items} members={members} onSelect={setSelected}/></div>{selected && <LoanReview loan={selected} items={items} members={members} onClose={() => setSelected(null)} onProcess={process}/>}</div>;
 }
 function LoanTable({ loans, items, members, onSelect }) {
-  return <table><thead><tr><th>Pengajuan</th><th>Peminjam</th><th>Barang</th><th>Tanggal</th><th>Status</th>{onSelect && <th>Aksi</th>}</tr></thead><tbody>{loans.map(loan => <tr key={loan.id}><td><strong>{loan.code}</strong></td><td>{loan.member?.name || members.find(member => member.id === loan.memberId)?.name || 'Anggota'}</td><td>{loan.details?.map(detail => detail.item?.name || items.find(item => item.id === detail.itemId)?.name).filter(Boolean).join(', ') || '—'}</td><td>{formatDate(loan.loanDate)}</td><td><Status status={loan.status}/></td>{onSelect && <td><button className="table-action" onClick={() => onSelect(loan)}>Detail →</button></td>}</tr>)}</tbody></table>;
+  return <table><thead><tr><th>Pengajuan</th><th>Peminjam</th><th>Barang (Stok)</th><th>Tanggal</th><th>Status</th>{onSelect && <th>Aksi</th>}</tr></thead><tbody>{loans.map(loan => <tr key={loan.id}><td><strong>{loan.code}</strong></td><td>{loan.member?.name || members.find(member => member.id === loan.memberId)?.name || 'Anggota'}</td><td>{loan.details?.map(detail => { const item = detail.item || items.find(i => i.id === detail.itemId); const stock = item?.quantity ?? 0; const name = item?.name || 'Barang'; return <span key={detail.itemId} className="loan-item-badge">{name} <span className={stock >= detail.quantity ? 'stock-ok' : 'stock-low'}>(stok: {stock}/{detail.quantity})</span></span>; }).filter(Boolean) || '—'}</td><td>{formatDate(loan.loanDate)}</td><td><Status status={loan.status}/></td>{onSelect && <td><button className="table-action" onClick={() => onSelect(loan)}>Detail →</button></td>}</tr>)}</tbody></table>;
 }
 function LoanReview({ loan, items, members, onClose, onProcess }) {
   const [saving, setSaving] = useState(false);
@@ -428,14 +428,68 @@ function LoanReview({ loan, items, members, onClose, onProcess }) {
   };
 
   const displayLoan = fullLoan || loan;
+  
+  // Check if any item has insufficient stock
+  const hasInsufficientStock = displayLoan.details?.some(detail => {
+    const item = detail.item || items.find(entry => entry.id === detail.itemId);
+    return (item?.quantity ?? 0) < detail.quantity;
+  }) ?? false;
+
   const detailItems = displayLoan.details?.length
     ? displayLoan.details.map(detail => {
         const item = detail.item || items.find(entry => entry.id === detail.itemId);
-        return <div className="review-item" key={detail.itemId}><span>{item?.emoji}</span><div><strong>{item?.name}</strong><small>{item?.quantity} unit tersedia</small></div><b>× {detail.quantity}</b></div>;
+        const stock = item?.quantity ?? 0;
+        const sufficient = stock >= detail.quantity;
+        return (
+          <div className="review-item" key={detail.itemId}>
+            <span>{item?.emoji}</span>
+            <div>
+              <strong>{item?.name}</strong>
+              <small>
+                <span className={sufficient ? 'stock-ok' : 'stock-low'}>
+                  Stok: {stock} unit
+                </span>
+                {' '}•{' '}
+                Diminta: {detail.quantity}
+              </small>
+            </div>
+            <b>× {detail.quantity}</b>
+          </div>
+        );
       })
     : loading ? <p className="muted">Memuat detail barang…</p> : <p className="muted">Tidak ada detail barang.</p>;
 
-  return <Modal title={`Pengajuan ${displayLoan.code}`} onClose={onClose}><div className="review-box"><div><small>Peminjam</small><strong>{displayLoan.member?.name || members.find(member => member.id === displayLoan.memberId)?.name}</strong><span>{displayLoan.member?.nim || members.find(member => member.id === displayLoan.memberId)?.nim}</span></div><div><small>Periode</small><strong>{formatDate(displayLoan.loanDate)} — {formatDate(displayLoan.dueDate)}</strong></div><div><small>Keperluan</small><strong>{displayLoan.purpose}</strong></div></div><h3>Barang yang diajukan</h3>{detailItems}<div className="modal-actions">{displayLoan.status === 'PENDING' ? <><button className="btn danger-btn" disabled={saving} onClick={() => process('REJECTED')}>Tolak</button><button className="btn primary" disabled={saving} onClick={() => process('APPROVED')}>{saving ? 'Memproses…' : 'Setujui Pengajuan'}</button></> : <button className="btn ghost" onClick={onClose}>Tutup</button>}</div></Modal>;
+  return <Modal title={`Pengajuan ${displayLoan.code}`} onClose={onClose}>
+    <div className="review-box">
+      <div><small>Peminjam</small><strong>{displayLoan.member?.name || members.find(member => member.id === displayLoan.memberId)?.name}</strong><span>{displayLoan.member?.nim || members.find(member => member.id === displayLoan.memberId)?.nim}</span></div>
+      <div><small>Periode</small><strong>{formatDate(displayLoan.loanDate)} — {formatDate(displayLoan.dueDate)}</strong></div>
+      <div><small>Keperluan</small><strong>{displayLoan.purpose}</strong></div>
+    </div>
+    <h3>Barang yang diajukan</h3>
+    {detailItems}
+    {hasInsufficientStock && displayLoan.status === 'PENDING' && (
+      <div className="alert warning" style={{marginTop: '12px', marginBottom: '12px'}}>
+        ⚠ Beberapa barang stok tidak mencukupi. Approve diblokir hingga stok tersedia.
+      </div>
+    )}
+    <div className="modal-actions">
+      {displayLoan.status === 'PENDING' ? (
+        <>
+          <button className="btn danger-btn" disabled={saving} onClick={() => process('REJECTED')}>Tolak</button>
+          <button 
+            className="btn primary" 
+            disabled={saving || hasInsufficientStock}
+            onClick={() => process('APPROVED')}
+            title={hasInsufficientStock ? 'Stok tidak mencukupi untuk approve' : ''}
+          >
+            {saving ? 'Memproses…' : 'Setujui Pengajuan'}
+          </button>
+        </>
+      ) : (
+        <button className="btn ghost" onClick={onClose}>Tutup</button>
+      )}
+    </div>
+  </Modal>;
 }
 function AdminReturns({ loans, items, members, onReturn }) {
   const eligible = loans.filter(loan => loan.status === 'APPROVED');

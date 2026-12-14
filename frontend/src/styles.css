@@ -723,4 +723,25 @@
     padding: 6px 10px;
     font-size: 10px;
   }
+
+  /* Stock badges for loan items */
+  .loan-item-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 10px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .loan-item-badge:last-child {
+    margin-right: 0;
+  }
+  .stock-ok {
+    color: var(--success);
+    font-weight: 700;
+  }
+  .stock-low {
+    color: var(--danger);
+    font-weight: 700;
+  }
 }
