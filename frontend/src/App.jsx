@@ -142,7 +142,7 @@ function App() {
       <Route element={<RequireAuth user={user} role="admin" />}>
         <Route element={<AdminLayout user={user} onLogout={logout} />}> 
           <Route path="/admin" element={<AdminDashboard loans={loans} items={items} members={members} />} />
-          <Route path="/admin/items" element={<AdminItems items={items} categories={categories} onSave={saveItem} onDelete={deleteItem} />} />
+          <Route path="/admin/items" element={<AdminItems items={items} categories={categories} loans={loans} onSave={saveItem} onDelete={deleteItem} />} />
           <Route path="/admin/categories" element={<AdminCategories categories={categories} items={items} onSave={saveCategory} onDelete={deleteCategory} />} />
           <Route path="/admin/members" element={<AdminMembers members={members} onSave={saveMember} onDelete={deleteMember} />} />
           <Route path="/admin/loans" element={<AdminLoans loans={loans} items={items} members={members} onProcess={decideLoan} />} />
@@ -361,13 +361,93 @@ function AdminDashboard({ loans, items, members }) {
 }
 function Stat({icon,label,value,accent}) { return <div className={'stat-card '+(accent?'accent':'')}><span>{icon}</span><div><small>{label}</small><strong>{value}</strong></div></div>; }
 
-function AdminItems({ items, categories, onSave, onDelete }) {
+function AdminItems({ items, categories, loans, onSave, onDelete }) {
   const [modal, setModal] = useState(null);
   const [query, setQuery] = useState('');
+  const [deleteWarning, setDeleteWarning] = useState(null);
+  
+  // Check if item has any loan history
+  const itemHasLoans = (itemId) => {
+    return loans.some(loan => 
+      loan.details?.some(detail => detail.item_id === itemId)
+    );
+  };
+
   const filtered = items.filter(item => (item.name + item.code).toLowerCase().includes(query.toLowerCase()));
-  const remove = async id => { if (confirm('Hapus barang ini?') && await onDelete(id)) setModal(null); };
+  
+  const handleDeleteClick = async (item) => {
+    if (itemHasLoans(item.id)) {
+      setDeleteWarning(item);
+      return;
+    }
+    if (confirm('Hapus barang ini?') && await onDelete(item.id)) {
+      setModal(null);
+    }
+  };
+
+  const confirmDeleteWithWarning = async () => {
+    if (deleteWarning && confirm(`Barang "${deleteWarning.name}" memiliki riwayat peminjaman.\n\nHapus tetap akan gagal di server (409 Conflict).\n\nLanjutkan untuk melihat error?`)) {
+      await onDelete(deleteWarning.id);
+      setDeleteWarning(null);
+    }
+  };
+
   const save = async data => { if (await onSave({ ...data, emoji: data.emoji || '📦' })) setModal(null); };
-  return <div className="admin-page"><AdminTitle title="Inventaris" subtitle="Kelola seluruh barang yang tersedia di himpunan." action={<button className="btn primary" onClick={() => setModal({})}>＋ Tambah Barang</button>} /><div className="toolbar"><div className="search-box">⌕<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Cari barang..." /></div><span>{filtered.length} barang</span></div><div className="table-card"><table><thead><tr><th>Barang</th><th>Kategori</th><th>Stok tersedia</th><th>Kondisi</th><th>Lokasi</th><th>Aksi</th></tr></thead><tbody>{filtered.map(item => <tr key={item.id}><td><div className="table-product"><span>{item.emoji}</span><div><strong>{item.name}</strong><small>{item.code}</small></div></div></td><td>{categories.find(category => category.id === item.categoryId)?.name}</td><td><strong>{item.quantity}</strong> unit</td><td><span className="condition">{item.condition}</span></td><td>{item.location}</td><td><div className="action-row"><button onClick={() => setModal(item)}>Edit</button><button className="danger" onClick={() => remove(item.id)}>Hapus</button></div></td></tr>)}</tbody></table></div>{modal !== null && <ItemModal value={modal} categories={categories} onClose={() => setModal(null)} onSave={save}/>}</div>;
+  
+  return <div className="admin-page">
+    <AdminTitle title="Inventaris" subtitle="Kelola seluruh barang yang tersedia di himpunan." action={<button className="btn primary" onClick={() => setModal({})}>＋ Tambah Barang</button>} />
+    <div className="toolbar"><div className="search-box">⌕<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Cari barang..." /></div><span>{filtered.length} barang</span></div>
+    <div className="table-card">
+      <table>
+        <thead><tr><th>Barang</th><th>Kategori</th><th>Stok tersedia</th><th>Kondisi</th><th>Lokasi</th><th>Aksi</th></tr></thead>
+        <tbody>
+          {filtered.map(item => {
+            const hasLoans = itemHasLoans(item.id);
+            return <tr key={item.id}>
+              <td><div className="table-product"><span>{item.emoji}</span><div><strong>{item.name}</strong><small>{item.code}</small></div></div></td>
+              <td>{categories.find(category => category.id === item.categoryId)?.name}</td>
+              <td><strong>{item.quantity}</strong> unit</td>
+              <td><span className="condition">{item.condition}</span></td>
+              <td>{item.location}</td>
+              <td>
+                <div className="action-row">
+                  <button onClick={() => setModal(item)}>Edit</button>
+                  <button 
+                    className={`danger ${hasLoans ? 'disabled' : ''}`}
+                    disabled={hasLoans}
+                    onClick={() => handleDeleteClick(item)}
+                    title={hasLoans ? 'Memiliki riwayat peminjaman, tidak bisa dihapus' : 'Hapus barang'}
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </td>
+            </tr>;
+          })}
+        </tbody>
+      </table>
+    </div>
+    {modal !== null && <ItemModal value={modal} categories={categories} onClose={() => setModal(null)} onSave={save}/>}
+    {deleteWarning && (
+      <div className="modal-backdrop" onClick={() => setDeleteWarning(null)}>
+        <div className="modal warning-modal" onClick={e => e.stopPropagation()}>
+          <div className="modal-head">
+            <h2>⚠ Barang Memiliki Riwayat Peminjaman</h2>
+            <button onClick={() => setDeleteWarning(null)}>×</button>
+          </div>
+          <div style={{padding: '10px 0'}}>
+            <p><strong>{deleteWarning.name}</strong> ({deleteWarning.code}) tercatat dalam riwayat peminjaman.</p>
+            <p className="muted" style={{marginTop: '8px'}}>Menghapus barang ini akan gagal dengan error <strong>409 Conflict</strong>.</p>
+            <p style={{marginTop: '12px'}}>Silakan tolak/return peminjaman terkait terlebih dahulu, atau arsipkan barang.</p>
+          </div>
+          <div className="modal-actions">
+            <button className="btn ghost" onClick={() => setDeleteWarning(null)}>Batal</button>
+            <button className="btn danger-btn" onClick={confirmDeleteWithWarning}>Tetap Coba Hapus (Akan Error)</button>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>;
 }
 function ItemModal({value,categories,onClose,onSave}) { const [f,setF]=useState({code:'',name:'',categoryId:categories[0]?.id||1,quantity:1,condition:'Baik',location:'Ruang Inventaris',description:'',...value}); const update=(k,v)=>setF({...f,[k]:v}); return <Modal title={value.id?'Edit Barang':'Tambah Barang'} onClose={onClose}><div className="form-grid"><label>Kode<input value={f.code} onChange={e=>update('code',e.target.value)} /></label><label>Nama barang<input value={f.name} onChange={e=>update('name',e.target.value)} /></label><label>Kategori<select value={f.categoryId} onChange={e=>update('categoryId',Number(e.target.value))}>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>Jumlah<input type="number" min="0" value={f.quantity} onChange={e=>update('quantity',Number(e.target.value))}/></label><label>Kondisi<select value={f.condition} onChange={e=>update('condition',e.target.value)}><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></label><label>Lokasi<input value={f.location} onChange={e=>update('location',e.target.value)} /></label><label className="full">Deskripsi<textarea rows="3" value={f.description} onChange={e=>update('description',e.target.value)} /></label></div><div className="modal-actions"><button className="btn ghost" onClick={onClose}>Batal</button><button className="btn primary" onClick={()=>onSave(f)}>Simpan</button></div></Modal>; }
 

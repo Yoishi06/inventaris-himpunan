@@ -744,4 +744,29 @@
     color: var(--danger);
     font-weight: 700;
   }
+
+  /* Delete warning modal */
+  .warning-modal {
+    border-left: 4px solid var(--danger);
+  }
+  .warning-modal h2 {
+    color: var(--danger);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Disabled button styling */
+  .action-row button.disabled,
+  .action-row button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #f5f1ed;
+    border-color: var(--line);
+    color: var(--muted);
+  }
+  .action-row button.disabled:hover,
+  .action-row button[disabled]:hover {
+    background: #f5f1ed;
+  }
 }
