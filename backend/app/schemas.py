@@ -178,6 +178,14 @@ class LoanDecision(BaseModel):
     status: str = Field(..., description="APPROVED atau REJECTED")
 
 
+class LoanReturn(BaseModel):
+    model_config = _REQUEST_MODEL_CONFIG
+
+    returned_at: date
+    condition: str
+    notes: Optional[str] = None
+
+
 class LoanOut(BaseModel):
     model_config = _API_MODEL_CONFIG
 

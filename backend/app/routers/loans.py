@@ -25,6 +25,7 @@ from ..schemas import (
     LoanItemOut,
     LoanListOut,
     LoanOut,
+    LoanReturn,
     ListResponse,
     UserOut,
 )
@@ -169,9 +170,7 @@ async def decide_loan_endpoint(
 @router.post("/{loan_id}/return", response_model=LoanOut)
 async def return_loan_endpoint(
     loan_id: int,
-    returned_at: str,
-    condition: str,
-    notes: Optional[str] = None,
+    payload: LoanReturn,
     db: AsyncSession = Depends(get_db),
     _admin: User = Depends(require_admin),
 ):
@@ -182,16 +181,8 @@ async def return_loan_endpoint(
         )
 
     try:
-        returned_date = date.fromisoformat(returned_at)
-    except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Format tanggal tidak valid (YYYY-MM-DD).",
-        )
-
-    try:
         loan = await mark_loan_returned(
-            db, loan, returned_date, condition, notes
+            db, loan, payload.returned_at, payload.condition, payload.notes
         )
     except ValueError as exc:
         raise HTTPException(
