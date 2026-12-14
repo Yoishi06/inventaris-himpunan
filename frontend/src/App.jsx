@@ -578,10 +578,66 @@ function LoanReview({ loan, items, members, onClose, onProcess }) {
   </Modal>;
 }
 function AdminReturns({ loans, items, members, onReturn }) {
-  const eligible = loans.filter(loan => loan.status === 'APPROVED');
+  const [tab, setTab] = useState('waiting'); // 'waiting' | 'history'
+  const waitingLoans = loans.filter(loan => loan.status === 'APPROVED');
+  const returnedLoans = loans.filter(loan => loan.status === 'RETURNED');
   const [selected, setSelected] = useState(null);
   const save = async (loan, data) => { if (await onReturn(loan, data)) setSelected(null); };
-  return <div className="admin-page"><AdminTitle title="Pengembalian" subtitle="Catat barang yang telah dikembalikan oleh anggota."/>{!eligible.length ? <EmptyState title="Tidak ada pengembalian menunggu" text="Transaksi yang berstatus APPROVED akan muncul di sini."/> : <div className="return-grid">{eligible.map(loan => <div className="return-card" key={loan.id}><div className="loan-top"><strong>{loan.code}</strong><Status status={loan.status}/></div><h3>{loan.member?.name || members.find(member => member.id === loan.memberId)?.name}</h3><p>{loan.details?.map(detail => `${detail.item?.name || items.find(item => item.id === detail.itemId)?.name || 'Barang'} × ${detail.quantity}`).join(' • ') || 'Detail barang tidak tersedia'}</p><small>Batas kembali {formatDate(loan.dueDate)}</small><button className="btn primary wide" onClick={() => setSelected(loan)}>Catat Pengembalian</button></div>)}</div>}{selected && <ReturnModal loan={selected} onClose={() => setSelected(null)} onSave={save}/>}</div>;
+
+  const currentLoans = tab === 'waiting' ? waitingLoans : returnedLoans;
+  const isEmpty = currentLoans.length === 0;
+  const emptyTitle = tab === 'waiting' ? 'Tidak ada pengembalian menunggu' : 'Belum ada riwayat pengembalian';
+  const emptyText = tab === 'waiting' 
+    ? 'Transaksi yang berstatus APPROVED akan muncul di sini.'
+    : 'Barang yang dikembalikan akan tercatat di sini.';
+
+  return <div className="admin-page">
+    <AdminTitle title="Pengembalian" subtitle={tab === 'waiting' ? 'Catat barang yang dikembalikan oleh anggota.' : 'Riwayat barang yang sudah dikembalikan.'} />
+    <div className="filter-tabs" style={{marginBottom: '20px'}}>
+      <button 
+        className={tab === 'waiting' ? 'nav-active' : ''} 
+        onClick={() => setTab('waiting')}
+        style={{background: tab === 'waiting' ? 'var(--brand)' : '#fff', color: tab === 'waiting' ? '#fff' : 'var(--ink)', borderColor: tab === 'waiting' ? 'var(--brand)' : 'var(--line)'}
+      >
+        Menunggu Pengembalian <b>({waitingLoans.length})</b>
+      </button>
+      <button 
+        className={tab === 'history' ? 'nav-active' : ''} 
+        onClick={() => setTab('history')}
+        style={{background: tab === 'history' ? 'var(--brand)' : '#fff', color: tab === 'history' ? '#fff' : 'var(--ink)', borderColor: tab === 'history' ? 'var(--brand)' : 'var(--line)'}
+      >
+        Riwayat Pengembalian <b>({returnedLoans.length})</b>
+      </button>
+    </div>
+    {isEmpty ? (
+      <EmptyState title={emptyTitle} text={emptyText} />
+    ) : (
+      <div className="return-grid">
+        {currentLoans.map(loan => (
+          <div className="return-card" key={loan.id}>
+            <div className="loan-top">
+              <strong>{loan.code}</strong>
+              <Status status={loan.status} />
+            </div>
+            <h3>{loan.member?.name || members.find(member => member.id === loan.memberId)?.name}</h3>
+            <p>{loan.details?.map(detail => `${detail.item?.name || items.find(item => item.id === detail.itemId)?.name || 'Barang'} × ${detail.quantity}`).join(' • ') || 'Detail barang tidak tersedia'}</p>
+            <small>
+              {tab === 'waiting' 
+                ? `Batas kembali ${formatDate(loan.dueDate)}`
+                : `Dikembalikan ${loan.returned_at ? formatDate(loan.returned_at) : '-'} ${loan.return_condition ? `· Kondisi: ${loan.return_condition}` : ''}`}
+            </small>
+            {tab === 'waiting' && (
+              <button className="btn primary wide" onClick={() => setSelected(loan)}>Catat Pengembalian</button>
+            )}
+            {tab === 'history' && loan.return_notes && (
+              <small className="muted" style={{display: 'block', marginTop: '8px'}}>Catatan: {loan.return_notes}</small>
+            )}
+          </div>
+        ))}
+      </div>
+    )}
+    {selected && <ReturnModal loan={selected} onClose={() => setSelected(null)} onSave={save} />}
+  </div>;
 }
 function ReturnModal({ loan, onClose, onSave }) {
   const [condition, setCondition] = useState('Baik');
