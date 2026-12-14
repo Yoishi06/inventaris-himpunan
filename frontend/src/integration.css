@@ -37,6 +37,34 @@
   opacity: .65;
 }
 
+.filter-tabs button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 14px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.filter-tabs button:hover:not(.nav-active) {
+  border-color: #cdb9a7;
+  background: #fbf8f5;
+}
+
+.filter-tabs button.nav-active {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(138, 90, 50, .16);
+}
+
+.filter-tabs button:focus-visible {
+  outline: 3px solid rgba(138, 90, 50, .28);
+  outline-offset: 2px;
+}
+
 .mobile-menu-overlay,
 .sidebar-overlay {
   display: none;

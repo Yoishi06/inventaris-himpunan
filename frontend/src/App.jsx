@@ -599,17 +599,19 @@ function AdminReturns({ loans, items, members, onReturn }) {
   return <div className="admin-page">
     <AdminTitle title="Pengembalian" subtitle={tab === 'waiting' ? 'Catat barang yang dikembalikan oleh anggota.' : 'Riwayat barang yang sudah dikembalikan.'} />
     <div className="filter-tabs" style={{marginBottom: '20px'}}>
-      <button 
-        className={tab === 'waiting' ? 'nav-active' : ''} 
+      <button
+        type="button"
+        className={tab === 'waiting' ? 'nav-active' : ''}
+        aria-pressed={tab === 'waiting'}
         onClick={() => setTab('waiting')}
-        style={{background: tab === 'waiting' ? '#8a5a32' : '#fff', color: tab === 'waiting' ? '#fff' : '#211d1a', borderColor: tab === 'waiting' ? '#8a5a32' : '#e7e0d9'}}
       >
         {waitingLabel}
       </button>
-      <button 
-        className={tab === 'history' ? 'nav-active' : ''} 
+      <button
+        type="button"
+        className={tab === 'history' ? 'nav-active' : ''}
+        aria-pressed={tab === 'history'}
         onClick={() => setTab('history')}
-        style={{background: tab === 'history' ? '#8a5a32' : '#fff', color: tab === 'history' ? '#fff' : '#211d1a', borderColor: tab === 'history' ? '#8a5a32' : '#e7e0d9'}}
       >
         {historyLabel}
       </button>
