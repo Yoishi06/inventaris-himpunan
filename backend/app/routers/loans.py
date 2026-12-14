@@ -60,7 +60,16 @@ def _loan_to_out(loan: Loan, loan_items: list[LoanItem]) -> LoanOut:
     )
 
 
-def _loan_to_list_out(loan: Loan, user: Optional[User] = None) -> LoanListOut:
+def _loan_to_list_out(loan: Loan, loan_items: list[LoanItem], user: Optional[User] = None) -> LoanListOut:
+    item_outs = []
+    for li in loan_items:
+        item_outs.append(
+            LoanItemOut(
+                item_id=li.item_id,
+                quantity=li.quantity,
+                item=ItemOut.model_validate(li.item),
+            )
+        )
     return LoanListOut(
         id=loan.id,
         code=loan.code,
@@ -71,6 +80,7 @@ def _loan_to_list_out(loan: Loan, user: Optional[User] = None) -> LoanListOut:
         status=loan.status,
         returned_at=loan.returned_at,
         member=UserOut.model_validate(user) if user else None,
+        details=item_outs,
     )
 
 
@@ -86,8 +96,14 @@ async def list_loans_endpoint(
     result = await db.execute(select(User))
     users = {u.id: u for u in result.scalars().all()}
 
+    # Fetch loan items for each loan
+    loan_items_map = {}
+    for loan in loans:
+        items = await get_loan_items(db, loan.id)
+        loan_items_map[loan.id] = items
+
     return ListResponse(
-        data=[_loan_to_list_out(l, users.get(l.user_id)) for l in loans]
+        data=[_loan_to_list_out(l, loan_items_map.get(l.id, []), users.get(l.user_id)) for l in loans]
     )
 
 

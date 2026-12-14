@@ -217,6 +217,7 @@ class LoanListOut(BaseModel):
     returned_at: Optional[date] = None
 
     member: Optional[UserOut] = None
+    details: List[LoanItemOut] = []
 
 
 # ---------------------------------------------------------------------------
