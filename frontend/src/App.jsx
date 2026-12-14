@@ -385,11 +385,9 @@ function AdminItems({ items, categories, loans, onSave, onDelete }) {
     }
   };
 
-  const confirmDeleteWithWarning = async () => {
-    if (deleteWarning && confirm(`Barang "${deleteWarning.name}" memiliki riwayat peminjaman.\n\nHapus tetap akan gagal di server (409 Conflict).\n\nLanjutkan untuk melihat error?`)) {
-      await onDelete(deleteWarning.id);
-      setDeleteWarning(null);
-    }
+  const confirmDeleteWithWarning = () => {
+    // Just close the warning modal - user should go to Loans tab to handle loans first
+    setDeleteWarning(null);
   };
 
   const save = async data => { if (await onSave({ ...data, emoji: data.emoji || '📦' })) setModal(null); };
@@ -438,11 +436,19 @@ function AdminItems({ items, categories, loans, onSave, onDelete }) {
           <div style={{padding: '10px 0'}}>
             <p><strong>{deleteWarning.name}</strong> ({deleteWarning.code}) tercatat dalam riwayat peminjaman.</p>
             <p className="muted" style={{marginTop: '8px'}}>Menghapus barang ini akan gagal dengan error <strong>409 Conflict</strong>.</p>
-            <p style={{marginTop: '12px'}}>Silakan tolak/return peminjaman terkait terlebih dahulu, atau arsipkan barang.</p>
+            <div style={{marginTop: '16px', padding: '12px', background: '#fff8f0', borderRadius: '8px', border: '1px solid #f0e4d8'}}>
+              <p style={{margin: 0, fontSize: '13px', fontWeight: 600}}>💡 Solusi:</p>
+              <ol style={{margin: '8px 0 0 20px', fontSize: '12px', color: 'var(--muted)', lineHeight: 1.8}}>
+                <li>Buka menu <strong>Peminjaman</strong> (sidebar kiri)</li>
+                <li>Cari peminjaman yang melibatkan barang ini</li>
+                <li>Klik <strong>Detail →</strong> lalu <strong>Tolak</strong> (jika PENDING) atau <strong>Catat Pengembalian</strong> (jika APPROVED)</li>
+                <li>Kembali ke sini, tombol Hapus akan aktif</li>
+              </ol>
+            </div>
           </div>
           <div className="modal-actions">
-            <button className="btn ghost" onClick={() => setDeleteWarning(null)}>Batal</button>
-            <button className="btn danger-btn" onClick={confirmDeleteWithWarning}>Tetap Coba Hapus (Akan Error)</button>
+            <button className="btn primary" onClick={() => { setDeleteWarning(null); window.location.hash = '#/admin/loans'; }}>Buka Menu Peminjaman</button>
+            <button className="btn ghost" onClick={() => setDeleteWarning(null)}>Tutup</button>
           </div>
         </div>
       </div>
