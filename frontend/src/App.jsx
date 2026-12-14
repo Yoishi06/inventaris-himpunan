@@ -599,14 +599,14 @@ function AdminReturns({ loans, items, members, onReturn }) {
         onClick={() => setTab('waiting')}
         style={{background: tab === 'waiting' ? 'var(--brand)' : '#fff', color: tab === 'waiting' ? '#fff' : 'var(--ink)', borderColor: tab === 'waiting' ? 'var(--brand)' : 'var(--line)'}
       >
-        Menunggu Pengembalian <span style={{fontWeight: 700, marginLeft: '6px'}}>({waitingLoans.length})</span>
+        Menunggu Pengembalian <strong style={{marginLeft: '6px'}}>({waitingLoans.length})</strong>
       </button>
       <button 
         className={tab === 'history' ? 'nav-active' : ''} 
         onClick={() => setTab('history')}
         style={{background: tab === 'history' ? 'var(--brand)' : '#fff', color: tab === 'history' ? '#fff' : 'var(--ink)', borderColor: tab === 'history' ? 'var(--brand)' : 'var(--line)'}
       >
-        Riwayat Pengembalian <span style={{fontWeight: 700, marginLeft: '6px'}}>({returnedLoans.length})</span>
+        Riwayat Pengembalian <strong style={{marginLeft: '6px'}}>({returnedLoans.length})</strong>
       </button>
     </div>
     {isEmpty ? (
