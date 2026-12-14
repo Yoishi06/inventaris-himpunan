@@ -400,14 +400,42 @@ function LoanTable({ loans, items, members, onSelect }) {
 }
 function LoanReview({ loan, items, members, onClose, onProcess }) {
   const [saving, setSaving] = useState(false);
-  const process = async status => { setSaving(true); await onProcess(loan, status); setSaving(false); };
-  const detailItems = loan.details?.length
-    ? loan.details.map(detail => {
+  const [fullLoan, setFullLoan] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    async function fetchDetail() {
+      try {
+        const response = await api(`/loans/${loan.id}`);
+        if (active) {
+          setFullLoan(response);
+        }
+      } catch (err) {
+        console.error('Gagal memuat detail pinjaman:', err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    fetchDetail();
+    return () => { active = false; };
+  }, [loan.id]);
+
+  const process = async status => { 
+    setSaving(true); 
+    await onProcess(fullLoan || loan, status); 
+    setSaving(false); 
+  };
+
+  const displayLoan = fullLoan || loan;
+  const detailItems = displayLoan.details?.length
+    ? displayLoan.details.map(detail => {
         const item = detail.item || items.find(entry => entry.id === detail.itemId);
         return <div className="review-item" key={detail.itemId}><span>{item?.emoji}</span><div><strong>{item?.name}</strong><small>{item?.quantity} unit tersedia</small></div><b>× {detail.quantity}</b></div>;
       })
-    : <p className="muted">Memuat detail barang…</p>;
-  return <Modal title={`Pengajuan ${loan.code}`} onClose={onClose}><div className="review-box"><div><small>Peminjam</small><strong>{loan.member?.name || members.find(member => member.id === loan.memberId)?.name}</strong><span>{loan.member?.nim || members.find(member => member.id === loan.memberId)?.nim}</span></div><div><small>Periode</small><strong>{formatDate(loan.loanDate)} — {formatDate(loan.dueDate)}</strong></div><div><small>Keperluan</small><strong>{loan.purpose}</strong></div></div><h3>Barang yang diajukan</h3>{detailItems}<div className="modal-actions">{loan.status === 'PENDING' ? <><button className="btn danger-btn" disabled={saving} onClick={() => process('REJECTED')}>Tolak</button><button className="btn primary" disabled={saving} onClick={() => process('APPROVED')}>{saving ? 'Memproses…' : 'Setujui Pengajuan'}</button></> : <button className="btn ghost" onClick={onClose}>Tutup</button>}</div></Modal>;
+    : loading ? <p className="muted">Memuat detail barang…</p> : <p className="muted">Tidak ada detail barang.</p>;
+
+  return <Modal title={`Pengajuan ${displayLoan.code}`} onClose={onClose}><div className="review-box"><div><small>Peminjam</small><strong>{displayLoan.member?.name || members.find(member => member.id === displayLoan.memberId)?.name}</strong><span>{displayLoan.member?.nim || members.find(member => member.id === displayLoan.memberId)?.nim}</span></div><div><small>Periode</small><strong>{formatDate(displayLoan.loanDate)} — {formatDate(displayLoan.dueDate)}</strong></div><div><small>Keperluan</small><strong>{displayLoan.purpose}</strong></div></div><h3>Barang yang diajukan</h3>{detailItems}<div className="modal-actions">{displayLoan.status === 'PENDING' ? <><button className="btn danger-btn" disabled={saving} onClick={() => process('REJECTED')}>Tolak</button><button className="btn primary" disabled={saving} onClick={() => process('APPROVED')}>{saving ? 'Memproses…' : 'Setujui Pengajuan'}</button></> : <button className="btn ghost" onClick={onClose}>Tutup</button>}</div></Modal>;
 }
 function AdminReturns({ loans, items, members, onReturn }) {
   const eligible = loans.filter(loan => loan.status === 'APPROVED');
@@ -420,8 +448,33 @@ function ReturnModal({ loan, onClose, onSave }) {
   const [notes, setNotes] = useState('');
   const [returnedAt, setReturnedAt] = useState(todayString());
   const [saving, setSaving] = useState(false);
-  const save = async () => { setSaving(true); await onSave(loan, { returnedAt, condition, notes }); setSaving(false); };
-  return <Modal title={`Pengembalian ${loan.code}`} onClose={onClose}><div className="form-stack"><label>Tanggal pengembalian<input type="date" max={todayString()} value={returnedAt} onChange={event => setReturnedAt(event.target.value)}/></label><label>Kondisi setelah kembali<select value={condition} onChange={event => setCondition(event.target.value)}><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></label><label>Catatan<textarea value={notes} onChange={event => setNotes(event.target.value)} rows="3" placeholder="Catatan tambahan (opsional)"/></label></div><div className="modal-actions"><button className="btn ghost" onClick={onClose}>Batal</button><button className="btn primary" disabled={saving} onClick={save}>{saving ? 'Menyimpan…' : 'Simpan Pengembalian'}</button></div></Modal>;
+  const [fullLoan, setFullLoan] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    async function fetchDetail() {
+      try {
+        const response = await api(`/loans/${loan.id}`);
+        if (active) setFullLoan(response);
+      } catch (err) {
+        console.error('Gagal memuat detail pinjaman:', err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    fetchDetail();
+    return () => { active = false; };
+  }, [loan.id]);
+
+  const displayLoan = fullLoan || loan;
+  const save = async () => { setSaving(true); await onSave(displayLoan, { returnedAt, condition, notes }); setSaving(false); };
+
+  const detailItems = displayLoan.details?.length
+    ? displayLoan.details.map(detail => <div className="return-item" key={detail.itemId}><span>{detail.item?.emoji}</span><div><strong>{detail.item?.name}</strong><small>{detail.item?.code}</small></div><b>× {detail.quantity}</b></div>)
+    : loading ? <p className="muted">Memuat detail barang…</p> : <p className="muted">Tidak ada detail barang.</p>;
+
+  return <Modal title={`Pengembalian ${displayLoan.code}`} onClose={onClose}><h3>Barang yang dikembalikan</h3>{detailItems}<div className="form-stack"><label>Tanggal pengembalian<input type="date" max={todayString()} value={returnedAt} onChange={event => setReturnedAt(event.target.value)}/></label><label>Kondisi setelah kembali<select value={condition} onChange={event => setCondition(event.target.value)}><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></label><label>Catatan<textarea value={notes} onChange={event => setNotes(event.target.value)} rows="3" placeholder="Catatan tambahan (opsional)"/></label></div><div className="modal-actions"><button className="btn ghost" onClick={onClose}>Batal</button><button className="btn primary" disabled={saving} onClick={save}>{saving ? 'Menyimpan…' : 'Simpan Pengembalian'}</button></div></Modal>;
 }
 function AdminTitle({title,subtitle,action}) { return <div className="admin-heading"><div><span className="eyebrow">MANAJEMEN</span><h1>{title}</h1><p>{subtitle}</p></div>{action}</div>; }
 function Modal({title,onClose,children}) { return <div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><div className="modal"><div className="modal-head"><h2>{title}</h2><button onClick={onClose}>×</button></div>{children}</div></div>; }
